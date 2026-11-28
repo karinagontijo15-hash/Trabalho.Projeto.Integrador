@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painel de controle financeiro do FinanEasy. Acompanhe receitas, despesas, metas e caixinhas.">
+  <title>Dashboard — FinanEasy</title>
+
+  <!-- Google Fonts: Kanit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Estilos Customizados -->
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body id="dashboard-root">
+
+  <!-- Barra de Navegação do Dashboard -->
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-custom py-2" aria-label="Navegação da área logada">
+      <div class="container-fluid px-lg-5">
+        <a class="navbar-brand" href="/dashboard">
+          <span>FinanEasy</span>
+          <span class="brand-badge">Painel</span>
+        </a>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-white small d-none d-md-inline" aria-label="Usuário logado">
+            Olá, <strong id="user-display-name">Usuário</strong>
+          </span>
+          <button id="btn-logout" class="btn btn-sm btn-fe-outline text-white border-white" aria-label="Encerrar sessão">
+            Sair
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="py-4 flex-grow-1" id="main-content">
+    <div class="container-fluid px-lg-5">
+
+      <!-- Cabeçalho do Painel e Filtro por Período (RF06) -->
+      <section class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3" aria-labelledby="dashboard-title">
+        <div>
+          <h1 id="dashboard-title" class="h3 fw-bold mb-1">Resumo Financeiro</h1>
+          <p class="text-muted small mb-0">Controle visual e transparente do seu orçamento pessoal</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <label for="filter-period" class="fw-bold small mb-0 text-nowrap">Filtrar por Período:</label>
+          <select id="filter-period" class="form-select form-select-sm" style="min-width: 140px;">
+            <option value="all">Todo o Período</option>
+            <option value="week">Esta Semana</option>
+            <option value="month" selected>Este Mês</option>
+            <option value="year">Este Ano</option>
+          </select>
+
+          <button class="btn btn-sm btn-fe-primary text-nowrap" data-bs-toggle="modal" data-bs-target="#modalTransaction" aria-label="Abrir formulário de nova transação">
+            + Nova Transação
+          </button>
+        </div>
+      </section>
+
+      <!-- Cartões de Métricas (RF07, RN02, RN03, RN04) -->
+      <section class="row g-3 mb-4" aria-label="Métricas Consolidadas">
+        <!-- Saldo Atual -->
+        <div class="col-md-4">
+          <article class="card card-metric balance-card p-3 h-100">
+            <span class="metric-label">Saldo em Conta</span>
+            <p id="summary-balance" class="metric-value balance">R$ 0,00</p>
+            <small class="text-muted mt-2">Diferença entre receitas e despesas (RN02)</small>
+          </article>
+        </div>
+
+        <!-- Total de Receitas -->
+        <div class="col-md-4">
+          <article class="card card-metric income-card p-3 h-100">
+            <span class="metric-label">Total de Receitas</span>
+            <p id="summary-income" class="metric-value income">R$ 0,00</p>
+            <small class="text-muted mt-2">Entradas confirmadas no período (RN04)</small>
+          </article>
+        </div>
+
+        <!-- Total de Despesas -->
+        <div class="col-md-4">
+          <article class="card card-metric expense-card p-3 h-100">
+            <span class="metric-label">Total de Despesas</span>
+            <p id="summary-expense" class="metric-value expense">R$ 0,00</p>
+            <small class="text-muted mt-2">Gastos registrados no período (RN03)</small>
+          </article>
+        </div>
+      </section>
+
+      <!-- Seção de Movimentações Financeiras (RF01 - RF05) -->
+      <section class="card shadow-sm border-0 p-4 mb-4" aria-labelledby="mov-title">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 id="mov-title" class="h5 fw-bold mb-0">Movimentações Recentes</h2>
+          <span class="badge bg-light text-dark border">Atualização em tempo real</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-custom align-middle mb-0" aria-label="Lista de movimentações financeiras">
+            <thead>
+              <tr>
+                <th scope="col" style="width: 15%;">Data</th>
+                <th scope="col" style="width: 35%;">Descrição</th>
+                <th scope="col" style="width: 20%;">Categoria</th>
+                <th scope="col" style="width: 18%;">Valor (R$)</th>
+                <th scope="col" class="text-end" style="width: 12%;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="transactions-tbody">
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">Carregando movimentações...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Grade Dupla: Metas Financeiras e Caixinhas de Economia -->
+      <div class="row g-4">
+        <!-- Metas Financeiras -->
+        <div class="col-lg-6">
+          <section class="card shadow-sm border-0 p-4 h-100" aria-labelledby="metas-title">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 id="metas-title" class="h5 fw-bold mb-0">🎯 Metas Financeiras</h2>
+              <button class="btn btn-sm btn-fe-outline" data-bs-toggle="modal" data-bs-target="#modalGoal" aria-label="Criar nova meta">
+                + Nova Meta
+              </button>
+            </div>
+            <div id="goals-container" class="row">
+              <div class="col-12 text-center py-3 text-muted">Carregando metas...</div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Caixinhas de Economia -->
+        <div class="col-lg-6">
+          <section class="card shadow-sm border-0 p-4 h-100" aria-labelledby="caixinhas-title">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 id="caixinhas-title" class="h5 fw-bold mb-0">📦 Caixinhas de Reserva</h2>
+              <button class="btn btn-sm btn-fe-outline" data-bs-toggle="modal" data-bs-target="#modalBox" aria-label="Criar nova caixinha">
+                + Nova Caixinha
+              </button>
+            </div>
+            <div id="boxes-container" class="row">
+              <div class="col-12 text-center py-3 text-muted">Carregando caixinhas...</div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- Modais Acessíveis de Ação (WCAG: aria-modal, foco, labels) -->
+  <!-- ========================================================================= -->
+
+  <!-- Modal Nova Transação (RF01, RF02, RN01) -->
+  <div class="modal fade" id="modalTransaction" tabindex="-1" aria-labelledby="modalTxTitle" aria-modal="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light">
+          <h3 class="modal-title h5 fw-bold" id="modalTxTitle">Adicionar Movimentação</h3>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar janela"></button>
+        </div>
+        <form id="form-transaction">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label for="tx-type" class="form-label fw-bold">Tipo de Movimentação *</label>
+              <select id="tx-type" class="form-select" required>
+                <option value="expense">Despesa (Gasto)</option>
+                <option value="income">Receita (Entrada)</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="tx-description" class="form-label fw-bold">Descrição *</label>
+              <input type="text" id="tx-description" class="form-control" placeholder="Ex.: Supermercado, Salário mensal" required>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label for="tx-amount" class="form-label fw-bold">Valor (R$) *</label>
+                <input type="number" id="tx-amount" class="form-control" step="0.01" min="0.01" placeholder="0,00" required>
+              </div>
+              <div class="col-6">
+                <label for="tx-date" class="form-label fw-bold">Data *</label>
+                <input type="date" id="tx-date" class="form-control" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="tx-category" class="form-label fw-bold">Categoria (RN01) *</label>
+              <select id="tx-category" class="form-select" required>
+                <option value="">Carregando categorias...</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-fe-primary">Salvar Movimentação</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nova Meta -->
+  <div class="modal fade" id="modalGoal" tabindex="-1" aria-labelledby="modalGoalTitle" aria-modal="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light">
+          <h3 class="modal-title h5 fw-bold" id="modalGoalTitle">Nova Meta Financeira</h3>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar janela"></button>
+        </div>
+        <form id="form-goal">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label for="goal-name" class="form-label fw-bold">Nome da Meta *</label>
+              <input type="text" id="goal-name" class="form-control" placeholder="Ex.: Viagem de Férias, Notebook Novo" required>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label for="goal-target" class="form-label fw-bold">Valor Alvo (R$) *</label>
+                <input type="number" id="goal-target" class="form-control" step="0.01" min="1" placeholder="Ex.: 3000,00" required>
+              </div>
+              <div class="col-6">
+                <label for="goal-current" class="form-label fw-bold">Já Guardado (R$)</label>
+                <input type="number" id="goal-current" class="form-control" step="0.01" min="0" value="0.00">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="goal-deadline" class="form-label fw-bold">Data Limite (Prazo Opcional)</label>
+              <input type="date" id="goal-deadline" class="form-control">
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-fe-primary">Criar Meta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nova Caixinha -->
+  <div class="modal fade" id="modalBox" tabindex="-1" aria-labelledby="modalBoxTitle" aria-modal="true" role="dialog">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light">
+          <h3 class="modal-title h5 fw-bold" id="modalBoxTitle">Nova Caixinha de Economia</h3>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar janela"></button>
+        </div>
+        <form id="form-box">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label for="box-name" class="form-label fw-bold">Nome da Caixinha *</label>
+              <input type="text" id="box-name" class="form-control" placeholder="Ex.: Reserva de Emergência, IPVA" required>
+            </div>
+            <div class="mb-3">
+              <label for="box-desc" class="form-label fw-bold">Descrição (Opcional)</label>
+              <input type="text" id="box-desc" class="form-control" placeholder="Ex.: 6 meses de contas fixas">
+            </div>
+            <div class="mb-3">
+              <label for="box-initial" class="form-label fw-bold">Valor Inicial Guardado (R$)</label>
+              <input type="number" id="box-initial" class="form-control" step="0.01" min="0" value="0.00">
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-fe-primary">Criar Caixinha</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts de Notificação Acessíveis -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Rodapé -->
+  <footer class="py-3 text-center border-top">
+    <div class="container">
+      <small class="text-muted">FinanEasy &copy; 2026 — Programação Web UNICEPLAC</small>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script>
+    // Inicializa data atual no campo de movimentação
+    document.addEventListener("DOMContentLoaded", () => {
+      const dateInput = document.getElementById("tx-date");
+      if (dateInput) {
+        dateInput.value = new Date().toISOString().split("T")[0];
+      }
+    });
+  </script>
+</body>
+</html>

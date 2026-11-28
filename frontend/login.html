@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Acesse ou crie sua conta no FinanEasy. Gestão financeira pessoal simples e segura.">
+  <title>Acesso à Conta — FinanEasy</title>
+
+  <!-- Google Fonts: Kanit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Estilos Customizados -->
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <header>
+    <nav class="navbar navbar-custom py-3" aria-label="Navegação de autenticação">
+      <div class="container">
+        <a class="navbar-brand" href="/">
+          <span>FinanEasy</span>
+          <span class="brand-badge">Acesso</span>
+        </a>
+        <a href="/" class="btn btn-sm btn-fe-outline text-white border-white">← Voltar ao Início</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-grow-1 d-flex align-items-center py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+          <div class="card shadow-sm border-0 p-4">
+            
+            <!-- Abas Acessíveis de Seleção (Login / Cadastro) -->
+            <ul class="nav nav-pills nav-fill mb-4" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold" id="tab-login" role="tab" aria-selected="true" aria-controls="form-login">
+                  Entrar
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold" id="tab-register" role="tab" aria-selected="false" aria-controls="form-register">
+                  Criar Conta
+                </button>
+              </li>
+            </ul>
+
+            <!-- Formulário de Login -->
+            <form id="form-login" novalidate>
+              <h2 class="h5 fw-bold mb-3">Bem-vindo de volta!</h2>
+              
+              <div class="mb-3">
+                <label for="login-email" class="form-label fw-bold">E-mail</label>
+                <input type="email" class="form-control" id="login-email" required placeholder="seuemail@exemplo.com" autocomplete="email">
+              </div>
+
+              <div class="mb-4">
+                <label for="login-password" class="form-label fw-bold">Senha</label>
+                <input type="password" class="form-control" id="login-password" required placeholder="••••••••" autocomplete="current-password">
+              </div>
+
+              <button type="submit" class="btn btn-fe-primary w-100 py-2 fs-5">
+                Acessar Painel
+              </button>
+
+              <!-- Demonstração Rápida com as Personas do Documento de Visão -->
+              <div class="mt-4 pt-3 border-top">
+                <p class="small text-muted mb-2 text-center"><strong>🎓 Acesso Rápido — Personas do Projeto:</strong></p>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-sm btn-fe-outline w-50" onclick="fillPersona('ana@finaneasy.com', 'senha123')">
+                    👩 Ana (Estagiária)
+                  </button>
+                  <button type="button" class="btn btn-sm btn-fe-outline w-50" onclick="fillPersona('carlos@finaneasy.com', 'senha123')">
+                    👨 Carlos (Autônomo)
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Formulário de Cadastro -->
+            <form id="form-register" class="d-none" novalidate>
+              <h2 class="h5 fw-bold mb-3">Crie sua conta gratuita</h2>
+
+              <div class="mb-3">
+                <label for="reg-name" class="form-label fw-bold">Nome Completo</label>
+                <input type="text" class="form-control" id="reg-name" required placeholder="Ex.: Maria Júlia Tomáz" autocomplete="name">
+              </div>
+
+              <div class="mb-3">
+                <label for="reg-email" class="form-label fw-bold">E-mail</label>
+                <input type="email" class="form-control" id="reg-email" required placeholder="seuemail@exemplo.com" autocomplete="email">
+              </div>
+
+              <div class="mb-4">
+                <label for="reg-password" class="form-label fw-bold">Senha Segura</label>
+                <input type="password" class="form-control" id="reg-password" required minlength="6" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+                <div class="form-text">Sua senha é protegida com criptografia (hash) segura.</div>
+              </div>
+
+              <button type="submit" class="btn btn-fe-primary w-100 py-2 fs-5">
+                Cadastrar e Começar
+              </button>
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-3 text-center">
+    <div class="container">
+      <small class="text-muted">FinanEasy &copy; 2026 — Segurança e Privacidade em conformidade com a LGPD.</small>
+    </div>
+  </footer>
+
+  <!-- Toasts de Notificação Acessíveis -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
